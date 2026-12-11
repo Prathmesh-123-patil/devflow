@@ -36,7 +36,7 @@ public class SecurityConfig {
         CorsConfiguration configuration = new CorsConfiguration();
 
         configuration.setAllowedOrigins(
-                List.of("http://localhost:5173")
+                List.of("http://localhost:5173", "https://prathmesh-123-patil.github.io")
         );
 
         configuration.setAllowedMethods(
@@ -107,3 +107,4 @@ public class SecurityConfig {
         return http.build();
     }
 }
+
