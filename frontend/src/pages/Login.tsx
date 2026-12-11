@@ -13,7 +13,6 @@ function Login() {
 
   const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-
     setError("");
     setLoading(true);
 
@@ -39,7 +38,6 @@ function Login() {
       navigate("/dashboard");
     } catch (err: any) {
       console.error("Login error:", err.response?.status);
-
       setError(
         err.response?.data?.message ||
         "Invalid email or password. Please try again."
@@ -52,24 +50,20 @@ function Login() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-slate-950 px-4">
       <div className="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900 p-8 shadow-xl">
-
         <div className="mb-8 text-center">
           <h1 className="text-3xl font-bold text-blue-400">
             DevFlow 🚀
           </h1>
-
           <p className="mt-2 text-slate-400">
             Welcome back! Login to your account.
           </p>
         </div>
 
         <form onSubmit={handleLogin} className="space-y-5">
-
           <div>
             <label className="mb-2 block text-sm font-medium text-slate-300">
               Email Address
             </label>
-
             <input
               type="email"
               value={email}
@@ -84,7 +78,6 @@ function Login() {
             <label className="mb-2 block text-sm font-medium text-slate-300">
               Password
             </label>
-
             <input
               type="password"
               value={password}
@@ -117,13 +110,21 @@ function Login() {
           >
             {loading ? "Logging in..." : "Login"}
           </button>
-
         </form>
 
-        <p className="mt-6 text-center text-sm text-slate-400">
+        <div className="mt-6 text-center text-sm text-slate-400">
+          Don't have an account?{" "}
+          <Link
+            to="/register"
+            className="font-semibold text-blue-400 hover:text-blue-300"
+          >
+            Create Account
+          </Link>
+        </div>
+
+        <p className="mt-4 text-center text-sm text-slate-400">
           Secure access to your DevFlow account.
         </p>
-
       </div>
     </div>
   );
