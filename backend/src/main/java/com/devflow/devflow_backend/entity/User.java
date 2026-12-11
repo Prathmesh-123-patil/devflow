@@ -1,4 +1,3 @@
-
 package com.devflow.devflow_backend.entity;
 
 import com.devflow.devflow_backend.enums.UserRole;
@@ -54,6 +53,10 @@ public class User {
         return fullName;
     }
 
+    public void updateFullName(String fullName) {
+        this.fullName = fullName;
+    }
+
     public String getEmail() {
         return email;
     }
@@ -70,7 +73,6 @@ public class User {
         return createdAt;
     }
 
-    // Used by the password reset service
     public void changePassword(String newPasswordHash) {
         this.passwordHash = newPasswordHash;
     }

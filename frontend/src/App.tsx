@@ -9,6 +9,8 @@ import Dashboard from "./components/Dashboard";
 import Projects from "./pages/Projects";
 import Tasks from "./pages/Tasks";
 import Sprints from "./pages/Sprints";
+import Team from "./pages/Team";
+import Settings from "./pages/Settings";
 
 function App() {
   const isLoggedIn = Boolean(localStorage.getItem("accessToken"));
@@ -50,7 +52,20 @@ function App() {
             isLoggedIn ? <Sprints /> : <Navigate to="/" replace />
           }
         />
+        <Route
+          path="/team"
+          element={
+            isLoggedIn ? <Team /> : <Navigate to="/" replace />
+          }
+        />
 
+
+        <Route
+          path="/settings"
+          element={
+            isLoggedIn ? <Settings /> : <Navigate to="/" replace />
+          }
+        />
         {/* Unknown routes */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
