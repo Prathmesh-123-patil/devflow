@@ -1,0 +1,58 @@
+
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+
+import Login from "./pages/Login";
+import ForgotPassword from "./pages/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword";
+import Dashboard from "./components/Dashboard";
+import Projects from "./pages/Projects";
+import Tasks from "./pages/Tasks";
+import Sprints from "./pages/Sprints";
+
+function App() {
+  const isLoggedIn = Boolean(localStorage.getItem("accessToken"));
+
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Login />} />
+
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+
+        <Route path="/reset-password" element={<ResetPassword />} />
+
+        <Route
+          path="/dashboard"
+          element={
+            isLoggedIn ? <Dashboard /> : <Navigate to="/" replace />
+          }
+        />
+
+        <Route
+          path="/projects"
+          element={
+            isLoggedIn ? <Projects /> : <Navigate to="/" replace />
+          }
+        />
+
+        <Route
+          path="/tasks"
+          element={
+            isLoggedIn ? <Tasks /> : <Navigate to="/" replace />
+          }
+        />
+
+        <Route
+          path="/sprints"
+          element={
+            isLoggedIn ? <Sprints /> : <Navigate to="/" replace />
+          }
+        />
+
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}
+
+export default App;
