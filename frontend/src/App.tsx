@@ -35,7 +35,7 @@ function App() {
   }, []);
 
   return (
-    <HashRouter basename={import.meta.env.BASE_URL}>
+    <HashRouter>
       <NotificationProvider>
         <Routes>
           {/* Authentication */}
@@ -87,4 +87,5 @@ function App() {
 }
 
 export default App;
+
 
