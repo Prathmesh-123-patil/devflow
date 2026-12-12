@@ -1,4 +1,5 @@
-﻿import { useState } from "react";
+
+import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import api from "../api/axios";
 
@@ -35,6 +36,9 @@ function Login() {
         localStorage.setItem("user", JSON.stringify(user));
       }
 
+      // Notify App and NotificationProvider about successful login.
+      window.dispatchEvent(new Event("devflow-auth-changed"));
+
       const from = location.state?.from;
       const returnTo = from
         ? `${from.pathname}${from.search || ""}${from.hash || ""}`
@@ -43,9 +47,10 @@ function Login() {
       navigate(returnTo, { replace: true });
     } catch (err: any) {
       console.error("Login error:", err.response?.status);
+
       setError(
         err.response?.data?.message ||
-        "Invalid email or password. Please try again."
+          "Invalid email or password. Please try again."
       );
     } finally {
       setLoading(false);
@@ -59,6 +64,7 @@ function Login() {
           <h1 className="text-3xl font-bold text-blue-400">
             DevFlow 🚀
           </h1>
+
           <p className="mt-2 text-slate-400">
             Welcome back! Login to your account.
           </p>
@@ -69,6 +75,7 @@ function Login() {
             <label className="mb-2 block text-sm font-medium text-slate-300">
               Email Address
             </label>
+
             <input
               type="email"
               value={email}
@@ -83,6 +90,7 @@ function Login() {
             <label className="mb-2 block text-sm font-medium text-slate-300">
               Password
             </label>
+
             <input
               type="password"
               value={password}

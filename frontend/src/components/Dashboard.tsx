@@ -1,8 +1,9 @@
-
+﻿
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import api from "../api/axios";
+import NotificationBell from "./NotificationBell";
 
 import { getOrganizations } from "../api/organizationApi";
 import { getProjects } from "../api/projectApi";
@@ -76,6 +77,7 @@ function Dashboard() {
   const handleLogout = () => {
     localStorage.removeItem("accessToken");
     localStorage.removeItem("user");
+    window.dispatchEvent(new Event("devflow-auth-changed"));
 
     navigate("/", { replace: true });
   };
@@ -226,6 +228,7 @@ function Dashboard() {
             </p>
           </div>
 
+          <NotificationBell />
           <button
             onClick={handleLogout}
             className="md:hidden bg-red-600 hover:bg-red-700 text-white px-5 py-2 rounded-lg"
@@ -384,3 +387,6 @@ function Dashboard() {
 }
 
 export default Dashboard;
+
+
+

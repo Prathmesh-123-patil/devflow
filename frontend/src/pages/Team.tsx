@@ -31,6 +31,7 @@ function Team() {
   const handleLogout = () => {
     localStorage.removeItem("accessToken");
     localStorage.removeItem("user");
+    window.dispatchEvent(new Event("devflow-auth-changed"));
     navigate("/", { replace: true });
   };
 
