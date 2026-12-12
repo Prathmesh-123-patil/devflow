@@ -171,7 +171,7 @@ public class OrganizationInvitationService {
                 invitationRepository.save(invitation);
 
         String invitationLink = frontendUrl.replaceAll("/+$", "")
-                + "/accept-invitation?token="
+                + "/#/accept-invitation?token="
                 + rawToken;
 
         emailService.sendOrganizationInvitationEmail(
