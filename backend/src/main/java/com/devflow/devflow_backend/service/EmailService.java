@@ -1,40 +1,68 @@
 package com.devflow.devflow_backend.service;
 
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClient;
+
+import java.util.List;
+import java.util.Map;
 
 @Service
 public class EmailService {
 
-    private final JavaMailSender mailSender;
+    private final RestClient brevoClient;
+    private final String fromEmail;
 
-    @Value("${spring.mail.username}")
-    private String fromEmail;
+    public EmailService(
+            @Value("${BREVO_API_KEY}") String apiKey,
+            @Value("${MAIL_FROM}") String fromEmail
+    ) {
+        this.fromEmail = fromEmail;
 
-    public EmailService(JavaMailSender mailSender) {
-        this.mailSender = mailSender;
+        this.brevoClient = RestClient.builder()
+                .baseUrl("https://api.brevo.com/v3")
+                .defaultHeader("api-key", apiKey)
+                .defaultHeader("accept", "application/json")
+                .build();
+    }
+
+    private void sendEmail(String toEmail, String subject, String content) {
+
+        Map<String, Object> sender = Map.of(
+                "name", "DevFlow Team",
+                "email", fromEmail
+        );
+
+        Map<String, Object> recipient = Map.of(
+                "email", toEmail
+        );
+
+        Map<String, Object> request = Map.of(
+                "sender", sender,
+                "to", List.of(recipient),
+                "subject", subject,
+                "textContent", content
+        );
+
+        brevoClient.post()
+                .uri("/smtp/email")
+                .body(request)
+                .retrieve()
+                .toBodilessEntity();
     }
 
     public void sendPasswordResetEmail(String toEmail, String resetLink) {
-        SimpleMailMessage message = new SimpleMailMessage();
 
-        message.setFrom(fromEmail);
-        message.setTo(toEmail);
-        message.setSubject("DevFlow - Password Reset");
-
-        message.setText(
+        String content =
                 "Hello,\n\n" +
                 "We received a request to reset your DevFlow password.\n\n" +
                 "Click the link below to reset your password:\n" +
                 resetLink + "\n\n" +
                 "This link expires in 15 minutes.\n\n" +
                 "If you did not request this, please ignore this email.\n\n" +
-                "Regards,\nDevFlow Team"
-        );
+                "Regards,\nDevFlow Team";
 
-        mailSender.send(message);
+        sendEmail(toEmail, "DevFlow - Password Reset", content);
     }
 
     public void sendOrganizationInvitationEmail(
@@ -44,13 +72,8 @@ public class EmailService {
             String role,
             String invitationLink
     ) {
-        SimpleMailMessage message = new SimpleMailMessage();
 
-        message.setFrom(fromEmail);
-        message.setTo(toEmail);
-        message.setSubject("DevFlow - Team Invitation");
-
-        message.setText(
+        String content =
                 "Hello,\n\n" +
                 inviterName + " has invited you to join the organization '" +
                 organizationName + "' on DevFlow.\n\n" +
@@ -59,9 +82,8 @@ public class EmailService {
                 invitationLink + "\n\n" +
                 "This invitation expires in 7 days.\n\n" +
                 "If you were not expecting this invitation, you can ignore this email.\n\n" +
-                "Regards,\nDevFlow Team"
-        );
+                "Regards,\nDevFlow Team";
 
-        mailSender.send(message);
+        sendEmail(toEmail, "DevFlow - Team Invitation", content);
     }
 }
