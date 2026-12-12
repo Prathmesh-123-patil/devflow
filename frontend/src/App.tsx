@@ -1,6 +1,6 @@
-
+﻿
 import { useEffect, useState } from "react";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { HashRouter, Routes, Route, Navigate } from "react-router-dom";
 
 import Login from "./pages/Login";
 import Register from "./pages/Register";
@@ -35,7 +35,7 @@ function App() {
   }, []);
 
   return (
-    <BrowserRouter basename={import.meta.env.BASE_URL}>
+    <HashRouter basename={import.meta.env.BASE_URL}>
       <NotificationProvider>
         <Routes>
           {/* Authentication */}
@@ -82,8 +82,9 @@ function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </NotificationProvider>
-    </BrowserRouter>
+    </HashRouter>
   );
 }
 
 export default App;
+
