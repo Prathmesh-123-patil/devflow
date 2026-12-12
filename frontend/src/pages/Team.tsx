@@ -1,12 +1,16 @@
-﻿import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { getOrganizations } from "../api/organizationApi";
 import type { Organization } from "../api/organizationApi";
 import {
   getOrganizationMembers,
-  addOrganizationMember,
+  inviteOrganizationMember,
+  getPendingInvitations,
 } from "../api/teamApi";
-import type { OrganizationMember } from "../api/teamApi";
+import type {
+  OrganizationMember,
+  OrganizationInvitation,
+} from "../api/teamApi";
 
 const roles = ["ADMIN", "MANAGER", "DEVELOPER"];
 
@@ -16,6 +20,7 @@ function Team() {
   const [organizations, setOrganizations] = useState<Organization[]>([]);
   const [organizationId, setOrganizationId] = useState<number | null>(null);
   const [members, setMembers] = useState<OrganizationMember[]>([]);
+  const [invitations, setInvitations] = useState<OrganizationInvitation[]>([]);
   const [email, setEmail] = useState("");
   const [role, setRole] = useState("DEVELOPER");
   const [loading, setLoading] = useState(true);
@@ -51,26 +56,36 @@ function Team() {
   useEffect(() => {
     if (organizationId === null) {
       setMembers([]);
+      setInvitations([]);
       return;
     }
 
-    const loadMembers = async () => {
+    const loadTeamData = async () => {
       try {
         setError("");
-        const data = await getOrganizationMembers(organizationId);
-        setMembers(data);
+
+        const [memberData, invitationData] = await Promise.all([
+          getOrganizationMembers(organizationId),
+          getPendingInvitations(organizationId),
+        ]);
+
+        setMembers(memberData);
+        setInvitations(invitationData);
       } catch (err: unknown) {
         const message =
           (err as { response?: { data?: { message?: string } } })
             .response?.data?.message;
-        setError(message || "Unable to load team members.");
+
+        setError(message || "Unable to load team information.");
       }
     };
 
-    loadMembers();
+    loadTeamData();
   }, [organizationId]);
 
-  const handleAddMember = async (event: React.FormEvent<HTMLFormElement>) => {
+  const handleInviteMember = async (
+    event: React.FormEvent<HTMLFormElement>
+  ) => {
     event.preventDefault();
 
     if (organizationId === null) return;
@@ -80,21 +95,22 @@ function Team() {
       setError("");
       setSuccess("");
 
-      await addOrganizationMember(organizationId, {
+      await inviteOrganizationMember(organizationId, {
         email: email.trim().toLowerCase(),
         role,
       });
 
       setEmail("");
-      setSuccess("Team member added successfully.");
+      setSuccess("Invitation email sent successfully.");
 
-      const updatedMembers = await getOrganizationMembers(organizationId);
-      setMembers(updatedMembers);
+      const updatedInvitations = await getPendingInvitations(organizationId);
+      setInvitations(updatedInvitations);
     } catch (err: unknown) {
       const message =
         (err as { response?: { data?: { message?: string } } })
           .response?.data?.message;
-      setError(message || "Unable to add team member.");
+
+      setError(message || "Unable to send invitation.");
     } finally {
       setAdding(false);
     }
@@ -139,9 +155,10 @@ function Team() {
           <div>
             <h2 className="text-3xl font-bold text-gray-800">Team Management</h2>
             <p className="text-gray-500 mt-2">
-              Manage your organization members and their roles.
+              Invite teammates and manage your organization members.
             </p>
           </div>
+
           <button onClick={handleLogout}
             className="md:hidden bg-red-600 text-white px-5 py-2 rounded-lg">
             Logout
@@ -168,7 +185,7 @@ function Team() {
           ) : organizations.length === 0 ? (
             <div>
               <p className="text-gray-500 mb-4">
-                You haven't created an organization yet.
+                You haven't created or joined an organization yet.
               </p>
               <button onClick={() => navigate("/projects")}
                 className="bg-blue-600 text-white px-5 py-2 rounded-lg">
@@ -193,13 +210,14 @@ function Team() {
         {organizationId !== null && (
           <>
             <section className="bg-white p-6 rounded-xl shadow-sm mb-8">
-              <h3 className="text-xl font-bold mb-5">Add Team Member</h3>
+              <h3 className="text-xl font-bold mb-5">Invite Team Member</h3>
 
-              <form onSubmit={handleAddMember}
+              <form onSubmit={handleInviteMember}
                 className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <input
                   type="email"
                   required
+                  maxLength={255}
                   placeholder="Member email address"
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
@@ -216,13 +234,59 @@ function Team() {
 
                 <button type="submit" disabled={adding}
                   className="bg-blue-600 hover:bg-blue-700 text-white rounded-lg px-5 py-3 disabled:opacity-50">
-                  {adding ? "Adding..." : "Add Member"}
+                  {adding ? "Sending..." : "Send Invitation"}
                 </button>
               </form>
 
               <p className="text-sm text-gray-500 mt-3">
-                The person must already have a registered DevFlow account.
+                An invitation email will be sent. The recipient has 7 days to accept it.
               </p>
+            </section>
+
+            <section className="bg-white p-6 rounded-xl shadow-sm mb-8">
+              <div className="flex justify-between items-center mb-5">
+                <h3 className="text-xl font-bold">Pending Invitations</h3>
+                <span className="bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full text-sm font-medium">
+                  {invitations.length} Pending
+                </span>
+              </div>
+
+              {invitations.length === 0 ? (
+                <p className="text-gray-500 py-6 text-center">
+                  No pending invitations.
+                </p>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left">
+                    <thead>
+                      <tr className="border-b text-gray-500 text-sm">
+                        <th className="py-3 pr-4">Email</th>
+                        <th className="py-3 pr-4">Role</th>
+                        <th className="py-3 pr-4">Invited By</th>
+                        <th className="py-3">Expires</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {invitations.map((invitation) => (
+                        <tr key={invitation.id} className="border-b last:border-0">
+                          <td className="py-4 pr-4 font-medium text-gray-800">
+                            {invitation.invitedEmail}
+                          </td>
+                          <td className="py-4 pr-4 text-gray-600">
+                            {invitation.role}
+                          </td>
+                          <td className="py-4 pr-4 text-gray-600">
+                            {invitation.invitedByName}
+                          </td>
+                          <td className="py-4 text-gray-500 text-sm">
+                            {new Date(invitation.expiresAt).toLocaleDateString()}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </section>
 
             <section className="bg-white p-6 rounded-xl shadow-sm">
@@ -282,5 +346,3 @@ function Team() {
 }
 
 export default Team;
-
-

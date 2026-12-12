@@ -1,10 +1,10 @@
-
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+﻿import { useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import api from "../api/axios";
 
 function Login() {
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -35,7 +35,12 @@ function Login() {
         localStorage.setItem("user", JSON.stringify(user));
       }
 
-      navigate("/dashboard");
+      const from = location.state?.from;
+      const returnTo = from
+        ? `${from.pathname}${from.search || ""}${from.hash || ""}`
+        : "/dashboard";
+
+      navigate(returnTo, { replace: true });
     } catch (err: any) {
       console.error("Login error:", err.response?.status);
       setError(
@@ -116,6 +121,7 @@ function Login() {
           Don't have an account?{" "}
           <Link
             to="/register"
+            state={location.state}
             className="font-semibold text-blue-400 hover:text-blue-300"
           >
             Create Account

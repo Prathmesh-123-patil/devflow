@@ -1,10 +1,10 @@
-
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+﻿import { useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import api from "../api/axios";
 
 function Register() {
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -33,7 +33,13 @@ function Register() {
       });
 
       setSuccess("Account created successfully! You can now log in.");
-      setTimeout(() => navigate("/"), 1500);
+
+      setTimeout(() => {
+        navigate("/", {
+          replace: true,
+          state: location.state,
+        });
+      }, 1500);
     } catch (err: any) {
       setError(
         err.response?.data?.message ||
@@ -121,7 +127,11 @@ function Register() {
 
         <p className="mt-6 text-center text-sm text-slate-400">
           Already have an account?{" "}
-          <Link to="/" className="text-blue-400 hover:text-blue-300">
+          <Link
+            to="/"
+            state={location.state}
+            className="text-blue-400 hover:text-blue-300"
+          >
             Login
           </Link>
         </p>

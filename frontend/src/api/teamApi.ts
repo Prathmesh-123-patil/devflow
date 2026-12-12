@@ -1,4 +1,4 @@
-﻿import api from "./axios";
+import api from "./axios";
 
 export interface OrganizationMember {
   id: number | null;
@@ -9,9 +9,21 @@ export interface OrganizationMember {
   joinedAt: string | null;
 }
 
-export interface AddMemberRequest {
+export interface InviteMemberRequest {
   email: string;
   role: string;
+}
+
+export interface OrganizationInvitation {
+  id: number;
+  organizationId: number;
+  organizationName: string;
+  invitedEmail: string;
+  role: string;
+  status: string;
+  invitedByName: string;
+  expiresAt: string;
+  createdAt: string;
 }
 
 export const getOrganizationMembers = async (
@@ -20,18 +32,31 @@ export const getOrganizationMembers = async (
   const response = await api.get(
     `/organizations/${organizationId}/members`
   );
-
   return response.data;
 };
 
-export const addOrganizationMember = async (
+export const getPendingInvitations = async (
+  organizationId: number
+): Promise<OrganizationInvitation[]> => {
+  const response = await api.get(
+    `/organizations/${organizationId}/invitations`
+  );
+  return response.data;
+};
+export const inviteOrganizationMember = async (
   organizationId: number,
-  request: AddMemberRequest
-): Promise<OrganizationMember> => {
+  request: InviteMemberRequest
+): Promise<OrganizationInvitation> => {
   const response = await api.post(
-    `/organizations/${organizationId}/members`,
+    `/organizations/${organizationId}/invitations`,
     request
   );
+  return response.data;
+};
 
+export const acceptOrganizationInvitation = async (
+  token: string
+): Promise<OrganizationInvitation> => {
+  const response = await api.post("/invitations/accept", { token });
   return response.data;
 };

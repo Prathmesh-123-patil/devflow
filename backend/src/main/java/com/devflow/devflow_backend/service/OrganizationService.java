@@ -1,4 +1,3 @@
-
 package com.devflow.devflow_backend.service;
 
 import com.devflow.devflow_backend.dto.OrganizationRequest;
@@ -29,7 +28,6 @@ public class OrganizationService {
         this.userRepository = userRepository;
     }
 
-    // Create a new organization
     @Transactional
     public OrganizationResponse createOrganization(
             OrganizationRequest request, String email) {
@@ -55,7 +53,6 @@ public class OrganizationService {
         );
     }
 
-    // Get all organizations created by the logged-in user
     @Transactional(readOnly = true)
     public List<OrganizationResponse> getMyOrganizations(String email) {
 
@@ -63,7 +60,7 @@ public class OrganizationService {
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "User not found"));
 
-        return organizationRepository.findByCreatedBy(user)
+        return organizationRepository.findAllAccessibleByUser(user)
                 .stream()
                 .map(organization -> new OrganizationResponse(
                         organization.getId(),

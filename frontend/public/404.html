@@ -1,0 +1,23 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>DevFlow</title>
+  <script>
+    const segment = 1;
+    const path = window.location.pathname.split("/").slice(segment + 1).join("/");
+    const query = window.location.search;
+    const hash = window.location.hash;
+
+    sessionStorage.setItem(
+      "spa-redirect",
+      "/" + path + query + hash
+    );
+
+    window.location.replace("/devflow/");
+  </script>
+</head>
+<body>
+  Redirecting to DevFlow...
+</body>
+</html>
